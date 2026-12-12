@@ -224,6 +224,7 @@ More information on shortcodes is [available here](http://wp-event-organiser.com
 
 = 3.12.13 - 12th December 2026 =
 * Bugfix: Event list shortcode cannot be configured to show draft/pending events or private events without perm readable
+* Bugfix: Fix translations loading too early
 * Change: Remove extensions page (extensions are no longer available for purchase)
 
 = 3.12.12 - 30th October 2026 =

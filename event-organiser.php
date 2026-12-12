@@ -101,7 +101,7 @@ function eventorganiser_load_textdomain() {
 	//We could use load_textdomain - but this avoids touching any more constants.
 	load_plugin_textdomain( 'eventorganiser', false, basename( dirname( __FILE__ ) ) . '/languages' );
 }
-add_action( 'plugins_loaded', 'eventorganiser_load_textdomain' );
+add_action( 'init', 'eventorganiser_load_textdomain', 0 );
 
 /**
  * Initiates the EO_Admin_Notice_Handler singleton
@@ -113,18 +113,6 @@ function eventorganiser_init_notice_handler() {
 	$notice_handler = EO_Admin_Notice_Handler::get_instance();
 }
 add_action( 'plugins_loaded', 'eventorganiser_init_notice_handler' );
-
-global $eventorganiser_roles;
-$eventorganiser_roles = array(
-	'edit_events' => __( 'Edit Events', 'eventorganiser' ),
-	'publish_events' => __( 'Publish Events', 'eventorganiser' ),
-	'delete_events' => __( 'Delete Events', 'eventorganiser' ),
-	'edit_others_events' => __( 'Edit Others\' Events', 'eventorganiser' ),
-	'delete_others_events' => __( 'Delete Other\'s Events', 'eventorganiser' ),
-	'read_private_events' => __( 'Read Private Events', 'eventorganiser' ),
-	'manage_venues' => __( 'Manage Venues', 'eventorganiser' ),
-	'manage_event_categories' => __( 'Manage Event Categories & Tags', 'eventorganiser' ),
-);
 
 /****** Install, activation & deactivation******/
 require_once( EVENT_ORGANISER_DIR . 'includes/event-organiser-install.php' );
