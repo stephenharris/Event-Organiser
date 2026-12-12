@@ -49,9 +49,6 @@ function _eventorganiser_set_constants() {
 	if ( ! defined( 'EVENT_ORGANISER_URL' ) ) {
 		define( 'EVENT_ORGANISER_URL', plugin_dir_url( __FILE__ ) );
 	}
-
-	require_once( EVENT_ORGANISER_DIR . 'event-organiser-add-ons.php' );
-
 	if ( ! defined( 'EVENT_ORGANISER_BETA_FEATURES' ) ) {
 		define( 'EVENT_ORGANISER_BETA_FEATURES', false );
 	}
@@ -160,7 +157,6 @@ function eventorganiser_get_option( $option = false, $default = false ) {
 		'excludefromsearch' => 0,
 		'showpast' => 0,
 		'runningisnotpast' => 0,
-		'hide_addon_page' => 0,
 		'disable_css' => 0,
 		'google_api_key' => false,
 		'map_provider' => 'openstreetmap'
@@ -225,8 +221,6 @@ if ( is_admin() ) :
 	require_once( EVENT_ORGANISER_DIR . 'event-organiser-calendar.php' );
 
 	require_once( EVENT_ORGANISER_DIR . 'event-organiser-debug.php' );
-
-	require_once( EVENT_ORGANISER_DIR . 'event-organiser-go-pro.php' );
 
 endif;
 

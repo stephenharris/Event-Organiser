@@ -461,10 +461,6 @@ a.eo-inline-help img {
 	border-bottom: none;
 }
 
-/**Add-ons page: for contrast**/
-#eo-addons-wrap .eo-addon{ background: white; }
-
-
 /* Backwards compatability with 4.3 and earlier */
 /* @see https://core.trac.wordpress.org/ticket/34242 */
 .eo-button-link:focus {
