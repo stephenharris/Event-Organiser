@@ -150,6 +150,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 			}
 
 			add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check_update' ) );
+			add_filter( 'site_transient_update_plugins', array( $this, 'remove_retired_update' ) );
 
 			add_filter( 'plugins_api', array( $this, 'plugin_info' ), 9999, 3 );
 		}
@@ -404,6 +405,10 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 
 		public function plugin_info( $check, $action, $args ) {
 			if ( isset( $args->slug ) && basename( $args->slug, '.php' ) == basename( $this->slug, '.php' ) ) {
+				if ( $this->updates_are_retired() ) {
+					return $check;
+				}
+
 				$obj = $this->get_remote_plugin_info( 'plugin_info' );
 				return $obj;
 			}
@@ -414,6 +419,10 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 		 * Fired just before setting the update_plugins site transient. Remotely checks if a new version is available
 		 */
 		public function check_update( $transient ) {
+
+			if ( $this->updates_are_retired() ) {
+				return $this->remove_retired_update( $transient );
+			}
 
 			/**
 			 * wp_update_plugin() triggers this callback twice by saving the transient twice
@@ -441,6 +450,18 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 			}
 
 			return $transient;
+		}
+
+		public function remove_retired_update( $transient ) {
+			if ( $this->updates_are_retired() && is_object( $transient ) && isset( $transient->response[ $this->slug ] ) ) {
+				unset( $transient->response[ $this->slug ] );
+			}
+
+			return $transient;
+		}
+
+		private function updates_are_retired() {
+			return current_time( 'Y-m-d' ) >= '2027-10-01';
 		}
 
 
