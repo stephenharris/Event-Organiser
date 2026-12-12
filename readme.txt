@@ -222,31 +222,34 @@ More information on shortcodes is [available here](http://wp-event-organiser.com
 
 == Changelog ==
 
+= 3.12.13 - 12th December 2026 =
+* Bugfix: Event list shortcode cannot be configured to show draft/pending events or private events without perm readable
+* Change: Remove extensions page (extensions are no longer available for purchase)
 
-= 3.12.12 - 30th October 2026
+= 3.12.12 - 30th October 2026 =
 * Bugfix: Limit HTML that can be used in event list shortcode placeholders.
 * Bugfix: Gracefully handle events without dates: https://wordpress.org/support/topic/getting-fatal-error-when-vesting-all-events-page-in-the-backend/#topic-19049060-replies
 
-= 3.12.11 - 25th October 2026
+= 3.12.11 - 25th October 2026 =
 * Bugfix: Limit attributes that can passed to img for event thumbnail in event list shortcode/widget.
 
-= 3.12.10 - 28th June 2026
+= 3.12.10 - 28th June 2026 =
 * Bugfix: Escape ID attribute on event list shortcode
 
-= 3.12.9 - 26th June 2026
+= 3.12.9 - 26th June 2026 =
 * Bugfix: Fixes XSS vulnerability with event list
 
-= 3.12.8 - 26th August 2024
+= 3.12.8 - 26th August 2024 =
 * Bugfix: Fixes interoperability with Real Consent banner
 * Bugfix: Fixes PHP 8 warning messages
 
-= 3.12.7 - 26th August 2024
+= 3.12.7 - 26th August 2024 =
 * Security patch: Bump version of moment.js
 
-= 3.12.6 - 14th July 2024
+= 3.12.6 - 14th July 2024 =
 * Fixed PHP 8.1 deprecation notices
 
-= 3.12.5 - 24th February 2024
+= 3.12.5 - 24th February 2024 =
 * Security patch: Disables cache of public calendars (can be re-enabled with the following code)
 
     ```
