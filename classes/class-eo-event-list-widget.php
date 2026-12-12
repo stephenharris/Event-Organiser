@@ -274,6 +274,14 @@ function eventorganiser_list_events( $query, $args = array(), $echo = 1 ) {
 		'no_found_rows'    => true,
 	));
 
+	// If post_status is specified, restrict to 'publish' and 'private' only. 
+	// This is to prevent users from accidentally exposing events with other statuses.
+	if($query['post_status']) {
+		$post_status = is_array($query['post_status']) ? $query['post_status'] : explode(',', $query['post_status']);
+		$query['post_status'] = array_intersect( array( 'publish', 'private' ), $post_status );
+	}
+	$query['perm'] = 'readable';
+
 	//Make sure false and 'False' etc actually get parsed as 0/false (input from shortcodes, for instance, can be varied).
 	//This maybe moved to the shortcode handler if this function is made public.
 	if ( 'false' === strtolower( $query['showpastevents'] ) ) {
@@ -326,7 +334,11 @@ function eventorganiser_list_events( $query, $args = array(), $echo = 1 ) {
 				);
 			}
 		} elseif ( $no_events ) {
-			$html .= sprintf( '<li class="%2$s">%1$s</li>', $no_events, 'eo-no-events' );
+			$html .= sprintf(
+				'<li class="%2$s">%1$s</li>',
+				wp_kses( $no_events, wp_kses_allowed_html( 'post' ) ),
+				'eo-no-events'
+			);
 		}
 
 		$html = sprintf( $container, $html, esc_attr( $args['class'] ) );

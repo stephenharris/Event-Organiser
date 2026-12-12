@@ -152,6 +152,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 			}
 
 			add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'check_update' ) );
+			add_filter( 'site_transient_update_plugins', array( $this, 'remove_retired_update' ) );
 
 			add_filter( 'plugins_api', array( $this, 'plugin_info' ), 9999, 3 );
 		}
@@ -288,7 +289,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 			do_settings_sections( 'settings-network' );
 		}
 
-		static function save_ntw_settings() {
+		public function save_ntw_settings() {
 
 			if ( ! current_user_can( 'manage_network_options' ) ) {
 				return false;
@@ -333,7 +334,8 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 
 			if ( ! $valid ) {
 				$message = sprintf(
-					'The license key you have entered is invalid. <a href="%s">Purchase a license key</a>.',
+					'The license key you have entered is invalid: <i>%s</i>.</br><a href="%s"> Purchase a license key </a>.',
+					$this->_get_verbose_reason( $check->get_error_code() ),
 					$this->public_url
 				);
 
@@ -342,7 +344,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 					sprintf(
 						'<p>%s</p><p> Without a valid license key you will not be eligable for updates or support. You can purchase a
 					license key <a href="%s">here</a>.</p> <p> If you have entered a valid license which does not seem to work, please
-					<a href="%s">contact suppport</a>.',
+					<a href="%s">contact support</a>.',
 						$this->_get_verbose_reason( $check->get_error_code() ),
 						$this->public_url,
 						'http://wp-event-organiser.com/contact/'
@@ -405,6 +407,10 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 
 		public function plugin_info( $check, $action, $args ) {
 			if ( isset( $args->slug ) && basename( $args->slug, '.php' ) == basename( $this->slug, '.php' ) ) {
+				if ( $this->updates_are_retired() ) {
+					return $check;
+				}
+
 				$obj = $this->get_remote_plugin_info( 'plugin_info' );
 				return $obj;
 			}
@@ -415,6 +421,10 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 		 * Fired just before setting the update_plugins site transient. Remotely checks if a new version is available
 		 */
 		public function check_update( $transient ) {
+
+			if ( $this->updates_are_retired() ) {
+				return $this->remove_retired_update( $transient );
+			}
 
 			/**
 			 * wp_update_plugin() triggers this callback twice by saving the transient twice
@@ -442,6 +452,18 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 			}
 
 			return $transient;
+		}
+
+		public function remove_retired_update( $transient ) {
+			if ( $this->updates_are_retired() && is_object( $transient ) && isset( $transient->response[ $this->slug ] ) ) {
+				unset( $transient->response[ $this->slug ] );
+			}
+
+			return $transient;
+		}
+
+		private function updates_are_retired() {
+			return current_time( 'Y-m-d' ) >= '2027-10-01';
 		}
 
 
@@ -475,7 +497,9 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 				$plugin_obj = ( 'plugin_info' == $action ? unserialize( $request['body'] ) : $request['body'] );
 
 				if ( $this->name && empty( $plugin_obj->name ) ) {
-					$plugin_obj->name = $this->name;
+					$plugin_array = (array) $plugin_obj;
+					$plugin_array['name'] = $this->name;
+					$plugin_obj = (object) $plugin_array;
 				}
 
 				set_site_transient( $key, $plugin_obj, 12 * 60 * 60 );

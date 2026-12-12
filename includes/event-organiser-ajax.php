@@ -13,7 +13,6 @@ add_action( 'wp_ajax_nopriv_eo_widget_agenda', 'eventorganiser_widget_agenda' );
 add_action( 'wp_ajax_eo_widget_agenda', 'eventorganiser_widget_agenda' );
 add_action( 'wp_ajax_nopriv_eo_widget_cal', 'eventorganiser_widget_cal' );
 add_action( 'wp_ajax_eo_widget_cal', 'eventorganiser_widget_cal' );
-add_action( 'wp_ajax_eo_toggle_addon_page', 'eventorganiser_ajax_toggle_addon_page' );
 
 
 /**
@@ -202,7 +201,7 @@ function eventorganiser_public_fullcalendar() {
 			$event['className'][] = 'eo-event';
 
 			//Colour past events
-			$now = new DateTime(null,$tz);
+			$now = new DateTime("now",$tz);
 			if($event_start <= $now)
 				$event['className'][] = 'eo-past-event'; //deprecated. use eo-event-past or eo-event-running
 			else
@@ -275,11 +274,14 @@ function eventorganiser_public_fullcalendar() {
 	if( !$calendar || !is_array($calendar) )
 		$calendar = array();
 
-	$calendar[$key] = $events_array;
-
-	set_transient( "eo_full_calendar_public",$calendar, 60*60*24);
-
 	$events_array = apply_filters( 'eventorganiser_fullcalendar', $events_array, $query );
+
+	// Cache result
+	$expiration = apply_filters('eventorganiser_cache_expiration_eo_full_calendar_public', -1, $query, $key, $events_array );
+	if ($expiration >= 0) {
+		$calendar[$key] = $events_array;
+		set_transient( "eo_full_calendar_public",$calendar, $expiration);
+	}
 
 	//Echo result and exit
 	wp_send_json( $events_array );
@@ -389,7 +391,7 @@ function eventorganiser_admin_calendar() {
 
 				$event['className']=array('event');
 
-				 $now = new DateTime(null,$tz);
+				 $now = new DateTime("now",$tz);
 				if($event_start <= $now)
 					$event['className'][]='past-event';
 
@@ -680,9 +682,12 @@ function eventorganiser_widget_agenda() {
 		$agenda = array();
 	}
 
-	$agenda[$key] = $return;
-
-	set_transient( 'eo_widget_agenda', $agenda, 60 * 60 * 24 );
+	// Cache result
+	$expiration = apply_filters('eventorganiser_cache_expiration_eo_widget_agenda', -1, $query, $key, $return );
+	if ($expiration >= 0) {
+		$agenda[$key] = $return;
+		set_transient( 'eo_widget_agenda', $agenda, $expiration );
+	}
 
 	wp_send_json( $return );
 }
@@ -737,26 +742,6 @@ function eventorganiser_admin_cal_time_format(){
 	$user =wp_get_current_user();
 	$is12hour = update_user_meta($user->ID,'eofc_time_format',$is24);
 	exit();
-}
-
-/**
- * Toggle visibility of extensionpage.
- *
- *@since 2.3
- *@access private
- *@ignore
-*/
-function eventorganiser_ajax_toggle_addon_page(){
-
-	if( !isset( $_POST['hide_addon_page'] ) || !current_user_can( 'manage_options' ) )
-		exit();
-
-	$hide = (int) ( strtolower( $_POST['hide_addon_page'] ) == 'true' );
-	$options = eventorganiser_get_option( false );
-	$options['hide_addon_page'] = $hide;
-
-	update_option( 'eventorganiser_options', $options );
-	exit(1);
 }
 
 /**

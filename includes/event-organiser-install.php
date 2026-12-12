@@ -429,7 +429,7 @@ function eventorganiser_uninstall( $is_networkwide = false ){
 }
 
 function eventorganiser_uninstall_site(){
-	global $wpdb,$eventorganiser_roles, $wp_roles,$wp_taxonomies;
+	global $wpdb, $wp_roles, $wp_taxonomies;
 
 	eventorganiser_wpdb_fix();
 
@@ -456,6 +456,16 @@ function eventorganiser_uninstall_site(){
 	delete_option('widget_eo_list_widget');
 
 	//Remove Event Organiser capabilities
+	$eventorganiser_roles = array(
+		'edit_events'             => __( 'Edit Events', 'eventorganiser' ),
+		'publish_events'          => __( 'Publish Events', 'eventorganiser' ),
+		'delete_events'           => __( 'Delete Events', 'eventorganiser' ),
+		'edit_others_events'      => __( 'Edit Others\' Events', 'eventorganiser' ),
+		'delete_others_events'    => __( 'Delete Other\'s Events', 'eventorganiser' ),
+		'read_private_events'     => __( 'Read Private Events', 'eventorganiser' ),
+		'manage_venues'           => __( 'Manage Venues', 'eventorganiser' ),
+		'manage_event_categories' => __( 'Manage Event Categories & Tags', 'eventorganiser' ),
+	);
 	$all_roles = $wp_roles->roles;
 	foreach ($all_roles as $role_name => $display_name):
 		$role = $wp_roles->get_role($role_name);

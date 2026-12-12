@@ -10,6 +10,8 @@ class EventOrganiser_Settings_Page extends EventOrganiser_Admin_Page{
 
 	static $eventorganiser_roles;
 
+	private $tabs = [];
+
 	/**
 	 * Initialises the tabs.
 	 */
@@ -479,17 +481,6 @@ class EventOrganiser_Settings_Page extends EventOrganiser_Admin_Page{
 				$this->update_roles( $permissions );
 			break;
 
-			default:
-				$keys = array( 'hide_addon_page' );
-				foreach( $keys as $key ){
-					if( !isset( $option[$key] ) )
-						continue;
-
-					$clean[$key] = (int) $option[$key];
-
-				}
-
-			break;
 		}
 
 		$existing = (array) get_option( 'eventorganiser_options', array() );
@@ -642,15 +633,13 @@ class EventOrganiser_Settings_Page extends EventOrganiser_Admin_Page{
 		global $wp_settings_fields;
 		$page = 'eventorganiser_general';
 		$section_id = 'general_licence';
-		$addon_link = esc_url( admin_url( 'edit.php?post_type=event&page=eo-addons' ) );
-
 		if( is_multisite() ){
 			printf( "<p>For multisites, license keys should be entered on the <a href='%s'>Network Settings</a> page.</p>", network_admin_url( 'settings.php' ) );
 		}else{
 			if ( ! isset( $wp_settings_fields ) || !isset( $wp_settings_fields[$page] ) || !isset( $wp_settings_fields[$page][$section_id] ) ){
-				echo "<p> You do not have any add-ons activated. You can view the <a href='".$addon_link."'>available add-ons here</a>.</p>";
+				echo '<p>You do not have any extensions activated.</p>';
 			}else{
-				echo "<p> Below are the add-ons you have activated. You can find a full list of <a href='".$addon_link."'>available add-ons here</a>. </p>";
+				echo '<p>Below are the extensions you have activated.</p>';
 			}
 		}
 	}

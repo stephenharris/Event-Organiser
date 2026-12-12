@@ -299,6 +299,7 @@ class EventOrganiser_Shortcodes {
 			'/%(event_venue_state)%/',
 			'/%(event_venue_city)%/',
 			'/%(event_organiser)%/',
+			'/%(event_organiser_url)%/',
 			'/%(event_thumbnail)(?:{([^{}]+)})?(?:{([^{}]+)})?%/',
 			'/%(event_url)%/',
 			'/%(event_custom_field){([^{}]+)}%/',
@@ -392,6 +393,13 @@ class EventOrganiser_Shortcodes {
 				$event_organiser = get_user_by( 'id', (int) $event->post_author );
 				$replacement = $event_organiser->display_name;
 				break;
+
+			case 'event_organiser_url':
+				$event = get_post();
+				$event_organiser = get_user_by( 'id', (int) $event->post_author );
+				$replacement = esc_url($event_organiser->user_url);
+				break;
+
 			case 'event_tags':
 				$replacement = get_the_term_list( get_the_ID(), 'event-tag', '', ', ','');
 				break;
@@ -448,6 +456,8 @@ class EventOrganiser_Shortcodes {
 				//Decode HTML entities as shortcode encodes them
 				$attr = html_entity_decode($attr);
 				$replacement = get_the_post_thumbnail(get_the_ID(),$size, $attr);
+				$allowed_html = wp_kses_allowed_html( 'post' );
+				$replacement = wp_kses( $replacement, array( 'img' => $allowed_html['img'] ) );
 				break;
 			case 'event_url':
 				$replacement = eo_get_permalink();
@@ -455,7 +465,7 @@ class EventOrganiser_Shortcodes {
 			case 'event_custom_field':
 				$field = $matches[2];
 				$meta = get_post_meta(get_the_ID(), $field);
-				$replacement =  implode($meta);
+				$replacement = wp_kses( implode($meta), wp_kses_allowed_html( 'post' ) );
 				break;
 			case 'event_excerpt':
 				$length = ( isset( $matches[2] ) ? intval( $matches[2] ) : 55 );
