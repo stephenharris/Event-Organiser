@@ -85,7 +85,7 @@ function eo_update_event( $post_id, $event_data = array(), $post_data = array() 
 	}
 
 	/**
-	 * Backwards compatability.
+	 * Backwards compatibility.
 	 * See https://github.com/stephenharris/Event-Organiser/issues/259
 	 */
 	if( isset( $event_data['schedule_last'] ) ){
