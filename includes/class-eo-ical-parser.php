@@ -122,9 +122,24 @@ class EO_ICAL_Parser{
 	 */
 	var $parse_html = true; //If description is given in HTML, try to use that.
 
+	/**
+	 * @var DateTimeZone
+	 */
 	var $calendar_timezone;
+
+	/**
+	 * @var string
+	 */
 	var $default_status;
-	var $status_map = array();
+
+	/**
+	 * @var array
+	 */
+	var $status_map;
+
+	/**
+	 * @var array|WP_Error
+	 */
 	var $ical_array;
 
 

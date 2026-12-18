@@ -264,7 +264,7 @@ function eventorganiser_is_event_template( $templatepath, $context = '' ) {
 	$template = basename( $templatepath );
 
 	switch ( $context ) {
-		case 'event';
+		case 'event':
 			return 'single-event.php' == $template;
 
 		case 'archive':
