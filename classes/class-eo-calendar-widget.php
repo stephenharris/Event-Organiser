@@ -241,7 +241,10 @@ class EO_Calendar_Widget extends WP_Widget {
 		$required = array(
 			'numberposts' => -1,
 			'showrepeats' => 1,
-			'post_status' => array( 'publish', 'private' ),
+			// 'readable' when the user is logged out returns private events with the author '0'.
+			// An event shouldn't ever have the author '0', but just in case, we will exclude those events
+			// from the public calendar.
+			'post_status' => current_user_can( 'read_private_events' ) ? array( 'publish', 'private' ) : 'publish',
 			'perm'        => 'readable',
 		);
 

@@ -62,8 +62,11 @@ function eventorganiser_public_fullcalendar() {
 		'numberposts' => -1,
 		'group_events_by' => '',
 		'showpastevents' => true,
+		// 'readable' when the user is logged out returns private events with the author '0'.
+		// An event shouldn't ever have the author '0', but just in case, we will exclude those events
+		// from the public calendar.
 		'perm' => 'readable',
-		'post_status' => array( 'publish', 'private' )
+		'post_status' => current_user_can( 'read_private_events' ) ? array( 'publish', 'private' ) : 'publish',
 	);
 
 	//Retrieve events
