@@ -364,7 +364,7 @@ function eo_get_blog_timezone(){
 		//@see https://bugs.php.net/bug.php?id=45543
 		//@see https://bugs.php.net/bug.php?id=45528
 		//IANA timezone database that provides PHP's timezone support uses (i.e. reversed) POSIX style signs
-		if( empty( $tzstring ) && 0 != $offset && floor( $offset ) == $offset ){
+		if( empty( $tzstring ) && 0 != $offset && floor( floatval( $offset ) ) == floatval( $offset ) ){
 			$offset_st = $offset > 0 ? "-$offset" : '+'.absint( $offset );
 			$tzstring  = 'Etc/GMT'.$offset_st;
 		}
