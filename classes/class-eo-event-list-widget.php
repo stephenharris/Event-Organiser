@@ -274,13 +274,16 @@ function eventorganiser_list_events( $query, $args = array(), $echo = 1 ) {
 		'no_found_rows'    => true,
 	));
 
-	// If post_status is specified, restrict to 'publish' and 'private' only. 
-	// This is to prevent users from accidentally exposing events with other statuses.
-	if($query['post_status']) {
-		$post_status = is_array($query['post_status']) ? $query['post_status'] : explode(',', $query['post_status']);
-		$query['post_status'] = array_intersect( array( 'publish', 'private' ), $post_status );
+	// Restrict event lists to public or private events, even when called in admin contexts.
+	$post_status = array();
+	if ( ! empty( $query['post_status'] ) ) {
+		$post_status = is_array( $query['post_status'] ) ? $query['post_status'] : explode( ',', (string) $query['post_status'] );
+		$post_status = array_map( 'trim', array_map( 'strval', $post_status ) );
+		$post_status = array_values( array_intersect( array( 'publish', 'private' ), $post_status ) );
 	}
-	$query['perm'] = 'readable';
+	$query['post_status'] = $post_status ? $post_status : array( 'publish', 'private' );
+	$query['perm']        = 'readable';
+	$query['post_type']   = 'event';
 
 	//Make sure false and 'False' etc actually get parsed as 0/false (input from shortcodes, for instance, can be varied).
 	//This maybe moved to the shortcode handler if this function is made public.
