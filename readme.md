@@ -238,6 +238,12 @@ More information on shortcodes is [available here](http://wp-event-organiser.com
 
 ## Changelog ##
 
+### 3.12.14 - 18th December 2026 ###
+* Change: Author email is no longer present by default in the public iCAL Fed. 
+* Bugfix: Prevent unprivileged logged-in users from retrieving events via the ajax endpoints 
+* Bugfix: Prevent private events without authors being displayed to logged-out users
+* Bugfix: Validate post_status filter in event list shortcode, and enforce post type.
+
 ### 3.12.13 - 12th December 2026 ###
 * Bugfix: Event list shortcode cannot be configured to show draft/pending events or private events without perm readable
 * Bugfix: Fix translations loading too early
