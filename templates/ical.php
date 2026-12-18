@@ -157,11 +157,33 @@ if ( have_posts() ) :
 		endif;
 
 		if ( get_the_author_meta( 'ID' ) ) {
-			$author_name  = eventorganiser_escape_ical_text( get_the_author() );
-			//@see https://github.com/stephenharris/Event-Organiser/issues/362
-			$author_name  = str_replace( '"', '', $author_name );
-			$author_email = eventorganiser_escape_ical_text( get_the_author_meta( 'user_email' ) );
-			echo eventorganiser_fold_ical_text( 'ORGANIZER;CN="' . $author_name . '":MAILTO:' . $author_email ) . "\r\n";
+			// Account email addresses are only included in the admin export by default
+			// (restricted to manage_options). 
+			// To enable them for the public feed, use the enable_public_ical_email option or 
+			// the eventorganiser_ical_organizer_email filter.
+			$author_email = '';
+			if ( (is_admin() && current_user_can( 'manage_options' )) || eventorganiser_get_option( 'enable_public_ical_email' ) ) {
+				$author_email = get_the_author_meta( 'user_email' );
+			}
+
+			/**
+			 * Filters the email address used for the iCal ORGANIZER property.
+			 *
+			 * Return an empty string to omit the ORGANIZER property.
+			 *
+			 * @param string $author_email The email address (empty for the public feed).
+			 * @param int    $event_id     The event's post ID.
+			 * @param int    $author_id    The event author's user ID.
+			 */
+			$author_email = apply_filters( 'eventorganiser_ical_organizer_email', $author_email, get_the_ID(), (int) get_the_author_meta( 'ID' ) );
+
+			if ( $author_email && is_email( $author_email ) ) {
+				$author_name  = eventorganiser_escape_ical_text( get_the_author() );
+				//@see https://github.com/stephenharris/Event-Organiser/issues/362
+				$author_name  = str_replace( '"', '', $author_name );
+				$author_email = eventorganiser_escape_ical_text( $author_email );
+				echo eventorganiser_fold_ical_text( 'ORGANIZER;CN="' . $author_name . '":MAILTO:' . $author_email ) . "\r\n";
+			}
 		}
 
 		echo eventorganiser_fold_ical_text( 'URL;VALUE=URI:' . get_permalink() ) . "\r\n";
