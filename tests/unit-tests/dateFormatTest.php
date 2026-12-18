@@ -2,6 +2,7 @@
 
 class dateFormatTest extends PHPUnit_Framework_TestCase
 {
+	public $original_locale;
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -120,4 +121,3 @@ class dateFormatTest extends PHPUnit_Framework_TestCase
 		return $locale;
 	}
 }
-

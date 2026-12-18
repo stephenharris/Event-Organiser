@@ -2,6 +2,9 @@
 
 class eventFunctionsTest extends EO_UnitTestCase
 {
+	public $event;
+	public $event_id;
+	public $occurrence_id;
 
 	protected function setUp(): void {
 		parent::setUp();

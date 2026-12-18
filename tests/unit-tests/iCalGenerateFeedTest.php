@@ -2,6 +2,7 @@
 
 class iCalGenerateFeedTest extends EO_UnitTestCase
 {
+	public $attachment_id;
 
 	protected function setUp(): void {
 		add_filter( 'eventorganiser_format_datetime_string', array( $this, 'groundhogDay' ), 10, 4 );

@@ -177,6 +177,7 @@ class venueTest extends EO_UnitTestCase
 		// Verify that the terms are shared.
 		$t1_terms = wp_get_object_terms( $events[0], 'wptests_tax' );
 		$t2_terms = wp_get_object_terms( $events[1], 'event-venue' );
+
 		$this->assertSame( $t1_terms[0]->term_id, $t2_terms[0]->term_id );
 
 		//Split by updating venue

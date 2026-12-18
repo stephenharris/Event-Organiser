@@ -2,6 +2,8 @@
 
 class eventQueryTest extends EO_UnitTestCase
 {
+	public $event_ids;
+
 	protected function setUp(): void {
 		parent::setUp();
 	
@@ -121,4 +123,3 @@ class eventQueryTest extends EO_UnitTestCase
     }
   
 }
-

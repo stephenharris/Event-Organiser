@@ -8,10 +8,16 @@ class EO_UnitTest_Factory extends WP_UnitTest_Factory {
 	public $event;
 
 	/**
-	 * @var EO_UnitTest_Factory_For_Venue
-	 */
-	public $venue;
+	 * @var WP_UnitTest_Factory_For_Term
+	 */	
+	public $event_venue;
 
+	/**
+	 * @var WP_UnitTest_Factory_For_Term
+	 */
+	public $event_category;
+
+	
 	public function __construct() {
 		parent::__construct();
 

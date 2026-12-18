@@ -2,6 +2,8 @@
 
 class categoryTest extends EO_UnitTestCase
 {
+	public $term_id;
+	public $term;
 	
 	protected function setUp(): void {
 		parent::setUp();
@@ -65,4 +67,3 @@ class categoryTest extends EO_UnitTestCase
 	}
 	
 }
-

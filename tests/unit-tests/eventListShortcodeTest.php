@@ -2,6 +2,11 @@
 
 class eventListShortcodeTest extends EO_UnitTestCase
 {
+	public $cat_id;
+	public $venue_id;
+	public $user_id;
+	public $event;
+	public $event_id;
 
 	protected function setUp(): void {
 		parent::setUp();
