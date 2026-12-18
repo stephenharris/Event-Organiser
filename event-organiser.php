@@ -147,7 +147,8 @@ function eventorganiser_get_option( $option = false, $default = false ) {
 		'runningisnotpast' => 0,
 		'disable_css' => 0,
 		'google_api_key' => false,
-		'map_provider' => 'openstreetmap'
+		'map_provider' => 'openstreetmap',
+		'enable_public_ical_email' => 0,
 	);
 	$options = get_option( 'eventorganiser_options', $defaults );
 	$options = wp_parse_args( $options, $defaults );
