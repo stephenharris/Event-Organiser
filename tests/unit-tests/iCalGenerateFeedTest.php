@@ -419,7 +419,7 @@ class iCalGenerateFeedTest extends EO_UnitTestCase
 		$original_timezone = get_option( 'timezone_string' );
 		$original_offset   = get_option( 'gmt_offset' );
 		update_option( 'timezone_string', '' );
-		update_option( 'gmt_offset', 'UTC-4' );
+		update_option( 'gmt_offset', '-4' );
 		wp_cache_delete( 'eventorganiser_timezone' );
 
 		//Event recurrs every Monday evening in UTC-4 (event recurs every Tuesday in UTC)
@@ -440,7 +440,7 @@ class iCalGenerateFeedTest extends EO_UnitTestCase
 
 		//Now try it the other direction....
 		update_option( 'timezone_string', '' );
-		update_option( 'gmt_offset', 'UTC+3' );
+		update_option( 'gmt_offset', '+3' );
 		wp_cache_delete( 'eventorganiser_timezone' );
 
 		//Event recurrs every Monday morning in UTC+3 (event recurs very Sunday in UTC)
