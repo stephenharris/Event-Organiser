@@ -85,8 +85,25 @@ jobs:
       - name: Build
         run: ./node_modules/grunt-cli/bin/grunt build
 
-      - name: Archive plugin zip
-        uses: actions/upload-artifact@v7
+      - name: WordPress Plugin Deploy
+        id: deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
         with:
-          name: event-organiser
-          path: dist
+          generate-zip: true
+          dry-run: true
+  
+        env:
+          SLUG: event-organiser
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          ASSETS_DIR: assets
+  
+      - name: Upload release asset
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  
+        with:
+          # Name of the artefact
+          files: ${{ github.workspace }}/event-organiser.zip
+
