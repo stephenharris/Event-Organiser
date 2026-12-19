@@ -47,37 +47,6 @@ module.exports = function(grunt) {
             code: ['js/*.js', '!js/*.min.js', '!*/moment.js', '!*/time-picker.js', '!*/jquery-ui-eo-timepicker.js', '!*/fullcalendar.js', '!*/venues.js', '!*/qtip2.js']
         },
 
-        phpcs: {
-            application: {
-                src: [
-                    '**/*.php',
-                    '!node_modules/**',
-                    '!dist/**',
-                    '!docker/**',
-                    '!tests/**',
-                    '!features/**',
-                    '!vendor/**',
-                    '!*~',
-                ]
-            },
-            options: {
-                report: 'summary',
-                bin: './vendor/bin/phpcs',
-                showSniffCodes: true,
-            }
-        },
-
-        phpmd: {
-            application: {
-                dir: 'includes,classes'
-            },
-            options: {
-                reportFormat: 'text',
-                bin: './vendor/bin/phpmd',
-                rulesets: 'phpmd.xml'
-            }
-        },
-
         cssjanus: {
             core: {
                 options: {
@@ -177,15 +146,6 @@ module.exports = function(grunt) {
                 options: {
                     'screenshot_url': 'assets/{screenshot}.png'
                 }
-            }
-        },
-
-        phpunit: {
-            classes: {
-                dir: 'tests/unit-tests'
-            },
-            options: {
-                bin: 'vendor/bin/phpunit',
             }
         },
 
