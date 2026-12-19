@@ -82,6 +82,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes gettext
 
+      - name: Determine plugin version
+        id: plugin-version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$EVENT_NAME" = "release" ]; then
+            version="$RELEASE_TAG"
+          else
+            version="$(git describe --tags --long)"
+          fi
+          printf 'value=%s\n' "$version" >> "$GITHUB_OUTPUT"
+
       - name: Build
         run: ./node_modules/grunt-cli/bin/grunt build
 
@@ -91,13 +104,14 @@ jobs:
         with:
           generate-zip: true
           dry-run: true
-  
+
         env:
           SLUG: event-organiser
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           ASSETS_DIR: assets
-  
+          VERSION: ${{ steps.plugin-version.outputs.value }}
+
       - name: Upload release asset
         uses: softprops/action-gh-release@v2
         env:
