@@ -41,6 +41,7 @@ RUN apt-get update; \
 		wget \
 		subversion \
 		zip \
+		unzip \
 	;
 # set recommended PHP.ini settings
 # see https://secure.php.net/manual/en/opcache.installation.php
@@ -79,11 +80,14 @@ RUN set -ex; \
 
 COPY docker-entrypoint.sh /usr/local/bin/
 
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"\
-    php -r "if (hash_file('sha384', 'composer-setup.php') === 'e5325b19b381bfd88ce90a5ddb7823406b2a38cff6bb704b0acc289a09c8128d4a8ce2bbafcd1fcbdc38666422fe2806') { echo 'Installer verified'; } else { echo 'Installer corrupt'; unlink('composer-setup.php'); } echo PHP_EOL;" \
-	php composer-setup.php \
-	php -r "unlink('composer-setup.php');" \
-	mv composer.phar /usr/local/bin/composer
+RUN set -ex; \
+	curl -o composer-setup.php -fSL https://getcomposer.org/installer; \
+	expected_checksum="$(curl -fsSL https://composer.github.io/installer.sig)"; \
+	actual_checksum="$(php -r "echo hash_file('sha384', 'composer-setup.php');")"; \
+	if [ "$expected_checksum" != "$actual_checksum" ]; then echo 'Composer installer checksum verification failed' >&2; exit 1; fi; \
+	php composer-setup.php --install-dir=/usr/local/bin --filename=composer; \
+	rm composer-setup.php; \
+	composer --version
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["apache2-foreground"]

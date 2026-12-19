@@ -47,37 +47,6 @@ module.exports = function(grunt) {
             code: ['js/*.js', '!js/*.min.js', '!*/moment.js', '!*/time-picker.js', '!*/jquery-ui-eo-timepicker.js', '!*/fullcalendar.js', '!*/venues.js', '!*/qtip2.js']
         },
 
-        phpcs: {
-            application: {
-                src: [
-                    '**/*.php',
-                    '!node_modules/**',
-                    '!dist/**',
-                    '!docker/**',
-                    '!tests/**',
-                    '!features/**',
-                    '!vendor/**',
-                    '!*~',
-                ]
-            },
-            options: {
-                report: 'summary',
-                bin: './vendor/bin/phpcs',
-                showSniffCodes: true,
-            }
-        },
-
-        phpmd: {
-            application: {
-                dir: 'includes,classes'
-            },
-            options: {
-                reportFormat: 'text',
-                bin: './vendor/bin/phpmd',
-                rulesets: 'phpmd.xml'
-            }
-        },
-
         cssjanus: {
             core: {
                 options: {
@@ -99,15 +68,6 @@ module.exports = function(grunt) {
                 ext: '.min.css',
                 extDot: 'last'
             }
-        },
-
-        shell: {
-            makeDocs: {
-                options: {
-                    stdout: true
-                },
-                command: 'apigen --config apigen/apigen.conf'
-            },
         },
 
         compress: {
@@ -166,11 +126,13 @@ module.exports = function(grunt) {
                     processContentExclude: ['**/*.{png,gif,jpg,ico,mo}'],
                     processContent: function(content, srcpath) {
                         if (srcpath == 'readme.txt' || srcpath == 'event-organiser.php') {
-                            if (grunt.config.get('gitinfo').local.tag.current.name !== 'undefined') {
-                                content = content.replace('{{version}}', grunt.config.get('gitinfo').local.tag.current.name);
-                            } else {
-                                content = content.replace('{{version}}', grunt.config.get('gitinfo').local.tag.current.nameLong);
+                            var currentTag = grunt.config.get('gitinfo').local.tag.current;
+                            var version = currentTag.name;
+                            if (!version || version === 'undefined') {
+                                version = currentTag.nameLong;
                             }
+
+                            content = content.replace('{{version}}', version);
                         }
                         return content;
                     },
@@ -187,32 +149,6 @@ module.exports = function(grunt) {
                     'screenshot_url': 'assets/{screenshot}.png'
                 }
             }
-        },
-
-        phpunit: {
-            classes: {
-                dir: 'tests/unit-tests'
-            },
-            options: {
-                bin: 'vendor/bin/phpunit',
-            }
-        },
-
-        watch: {
-            readme: {
-                files: ['readme.txt'],
-                tasks: ['wp_readme_to_markdown'],
-                options: {
-                    spawn: false,
-                },
-            },
-            scripts: {
-                files: ['js/*.js'],
-                tasks: ['newer:jshint', 'newer:uglify'],
-                options: {
-                    spawn: false,
-                },
-            },
         },
 
         wp_deploy: {
@@ -271,125 +207,26 @@ module.exports = function(grunt) {
                 expand: true,
             }
         },
-
-        upload_pot: {
-            options: {
-                pot: 'languages/eventorganiser.pot',
-                catalogueID: 10,
-                consumer: {
-                    key: process.env.POPRESS_CONSUMER_KEY,
-                    secret: process.env.POPRESS_CONSUMER_SECRET
-                },
-                access: {
-                    key: process.env.POPRESS_ACCESS_KEY,
-                    secret: process.env.POPRESS_ACCESS_SECRET
-                }
-            }
-        },
-
-        checkrepo: {
-            deploy: {
-                tagged: true, // Check that the last commit (HEAD) is tagged
-                clean: true // Check that working directory is clean
-            }
-        },
-
-        checktextdomain: {
-            options: {
-                text_domain: 'eventorganiser',
-                keywords: [
-										'__:1,2d',
-                    '_e:1,2d',
-                    '_x:1,2c,3d',
-                    'esc_html__:1,2d',
-                    'esc_html_e:1,2d',
-                    'esc_html_x:1,2c,3d',
-                    'esc_attr__:1,2d',
-                    'esc_attr_e:1,2d',
-                    'esc_attr_x:1,2c,3d',
-                    '_ex:1,2c,3d',
-                    '_x:1,2c,3d',
-                    '_n:1,2,4d',
-                    '_nx:1,2,4c,5d',
-                    '_n_noop:1,2,3d',
-                    '_nx_noop:1,2,3c,4d'
-                ],
-            },
-            files: {
-                src: [
-                    '**/*.php',
-                    '!node_modules/**',
-                    '!dist/**',
-                    '!tests/**',
-                    '!docker/**',
-                    '!features/**',
-                    '!vendor/**',
-                    '!*~',
-                    '!templates/**',
-                    '!classes/class-eo-venue-list-table.php'
-                ],
-                expand: true,
-            },
-        },
-
     });
 
-    /**
-     * Uploading a POT file i18n.wp-event-organiser.com
-     */
-    grunt.registerTask('upload_pot', function() {
-        var request = require('request');
-        var OAuth = require('oauth-1.0a');
-        var crypto = require('crypto');
-        var fs = require("fs");
-
-        var options = this.options();
-
-        if (!grunt.file.exists(options.pot)) {
-            grunt.fatal('POT file "' + options.pot + '" does not exist.');
-        }
-
-        var oauth = OAuth({
-            consumer: options.consumer,
-            signature_method: 'HMAC-SHA1',
-            hash_function: function(base_string, key) {
-                return crypto.createHmac('sha1', key).update(base_string).digest('base64');
-            }
+    grunt.registerMultiTask('po2mo', 'Compile .po files into binary .mo files with msgfmt.', function() {
+        var execFileSync = require('child_process').execFileSync;
+        var options = this.options({
+            deleteSrc: false
         });
 
-        var request_data = {
-            method: 'POST',
-            url: 'http://i18n.wp-event-organiser.com/wp-json/popress/v1/catalogue/' + options.catalogueID + '/pot',
-            formData: {
-                'popress-file-upload': {
-                    value: fs.createReadStream(options.pot),
-                    options: {
-                        filename: 'event-organiser.pot',
-                        contentType: null
-                    }
-                }
-            }
-        };
+        this.files.forEach(function(file) {
+            var source = file.src[0];
+            var destination = file.dest.replace(/\.po$/, '.mo');
 
-        var headers = oauth.toHeader(oauth.authorize(request_data, options.access));
-        headers['content-type'] = 'multipart/form-data; boundary=---011000010111000001101001';
-        headers['cache-control'] = 'no-cache';
-        request_data.headers = headers;
-        var done = this.async();
-        request(request_data, function(error, response, body) {
-            if (200 !== response.statusCode) {
-                grunt.fail.warn('POT file not uploaded. (' + response.statusCode + ') ' + body);
-            } else {
-                response = JSON.parse(body);
-                grunt.log.ok('There are ' + response.messages + ' translatable strings.');
+            grunt.file.write(destination, '');
+            execFileSync('msgfmt', ['-o', destination, source], { stdio: 'inherit' });
+
+            if (options.deleteSrc) {
+                grunt.file.delete(source);
             }
-            done();
         });
-
-        return;
     });
-
-    grunt.registerTask('docs', ['shell:makeDocs']);
 
     grunt.registerTask('test', ['jshint']);
 

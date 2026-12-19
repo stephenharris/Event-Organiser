@@ -52,13 +52,16 @@ function eo_generate_dates_by_schedule_rule( rule, month_start,month_end ){
 	var ical_weekdays = new Array("SU", "MO", "TU", "WE", "TH", "FR", "SA"),
 	eo_occurrences_by_rule = [],
 	count_days, pointer = false;
+	var streams = [];
+	var skip;
+	var formateddate;
 
     //If event starts in previous month - how many days from start to first occurrence in current month?
     // Depends on occurrence (and 'stream' for weekly events.
     switch (rule.schedule) {
     	case 'once':
     	case 'custom':
-    		var formateddate = $.datepicker.formatDate('yy-mm-dd', rule.start);
+    		formateddate = $.datepicker.formatDate('yy-mm-dd', rule.start);
     		eo_occurrences_by_rule.push(formateddate);
     		return eo_occurrences_by_rule;
     	/*break;*/
@@ -70,8 +73,7 @@ function eo_generate_dates_by_schedule_rule( rule, month_start,month_end ){
     		} else {
     			count_days = parseInt( rule.start.getDate(), 10 );
     		}
-    		var skip = rule.frequency;
-    		var streams = [];
+    		skip = rule.frequency;
     		var start_stream = new Date(month_start);
     		start_stream.setDate(month_start.getDate() + (count_days - 1));
     		streams.push(start_stream);
@@ -79,8 +81,6 @@ function eo_generate_dates_by_schedule_rule( rule, month_start,month_end ){
 
     	case 'weekly':
     		var month_start_day = month_start.getDay();
-
-    		streams = [];
     		$.each(rule.schedule_meta, function(index, value ) {
     			index = ical_weekdays.indexOf(value);
     			start_stream = new Date(rule.start);

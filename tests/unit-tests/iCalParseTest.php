@@ -638,7 +638,6 @@ class iCalParseTest extends PHPUnit_Framework_TestCase
     	$ical = new EO_ICAL_Parser();
     	$ical->parse( EO_DIR_TESTDATA . '/ical/duplicateUIDNoSequence.ics' );
 
-    	//var_dump( $ical );
     	$this->assertEquals( 1, count( $ical->warnings ) );
     	$this->assertEquals( 0, count( $ical->errors ) );
 
@@ -876,11 +875,15 @@ class iCalParseTest extends PHPUnit_Framework_TestCase
 	 */
     public function testPartDayForeignRecurringEvent() {
 
+		$this->markTestSkipped( "A known bug wich has not been fixed" );
+
     	$ical = new EO_ICAL_Parser();
     	$ical->parse( EO_DIR_TESTDATA . '/ical/foreignPartDayRecurringEvent.ics' );
 
-    	//Check the number of events have imported correctly
-    	//$this->assertEquals( "BYMONTHDAY=4", $ical->events[0]['schedule_meta'] );
+		// If the blog timestime is set to UTC, then the event will be imported as a monthly 
+		// event on the 4th of each month, rather than the 3rd as the New York 10:30pm is
+		// 2:30am the following day in UTC. So the schedule meta should be updated to reflect this.
+    	$this->assertEquals( "BYMONTHDAY=4", $ical->events[0]['schedule_meta'] );
     }
 
 	/**
@@ -893,13 +896,16 @@ class iCalParseTest extends PHPUnit_Framework_TestCase
 	 * @TODO
 	 */
     public function testPartDayForeignWeeklyEvent() {
-    	//A Monday 10pm event in New York would be a Tuesday event in UTC
+		
+		$this->markTestSkipped( "A known bug wich has not been fixed" );
+    	
+		//A Monday 10pm event in New York would be a Tuesday event in UTC
 
     	$ical = new EO_ICAL_Parser();
     	$ical->parse( EO_DIR_TESTDATA . '/ical/foreignPartDayWeeklyEvent.ics' );
 
     	//Check the number of events have imported correctly
-    	//$this->assertEquals( array( 'TU' ), $ical->events[0]['schedule_meta'] );
+    	$this->assertEquals( array( 'TU' ), $ical->events[0]['schedule_meta'] );
     }
 
 
