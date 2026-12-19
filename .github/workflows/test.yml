@@ -57,7 +57,7 @@ jobs:
           '
   
   build:
-    if: github.event_name == 'release'
+    #if: github.event_name == 'release'
     needs: [lint, phpunit]
     runs-on: ubuntu-latest
 
