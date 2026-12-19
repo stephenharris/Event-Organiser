@@ -70,30 +70,6 @@ module.exports = function(grunt) {
             }
         },
 
-        compress: {
-            //Compress build/event-organiser
-            main: {
-                options: {
-                    mode: 'zip',
-                    archive: './dist/event-organiser.zip'
-                },
-                expand: true,
-                cwd: 'dist/event-organiser/',
-                src: ['**/*'],
-                dest: 'event-organiser/'
-            },
-            version: {
-                options: {
-                    mode: 'zip',
-                    archive: './dist/event-organiser-<%= gitinfo.local.tag.current.name %>.zip'
-                },
-                expand: true,
-                cwd: 'dist/event-organiser/',
-                src: ['**/*'],
-                dest: 'event-organiser/'
-            }
-        },
-
         clean: {
             main: ['dist/event-organiser'], //Clean up build folder
             css: ['css/*.min.css', 'css/*-rtl.css'],
