@@ -41,6 +41,7 @@ RUN apt-get update; \
 		wget \
 		subversion \
 		zip \
+		unzip \
 	;
 # set recommended PHP.ini settings
 # see https://secure.php.net/manual/en/opcache.installation.php
