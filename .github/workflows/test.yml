@@ -1,0 +1,83 @@
+name: Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [released] # Only trigger on published releases (not drafts or pre-released)
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: ./node_modules/grunt-cli/bin/grunt test
+        
+  phpunit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start WordPress and MySQL
+        run: docker compose up -d --build wordpress db
+
+      - name: Wait for MySQL
+        run: |
+          for attempt in $(seq 1 60); do
+            if docker compose exec -T wordpress php -r 'exit(@mysqli_connect("eventorg_mysql", "admin", "password", "wordpress") ? 0 : 1);'; then
+              break
+            fi
+            if [ "$attempt" -eq 60 ]; then
+              echo "MySQL did not become ready in time"
+              exit 1
+            fi
+            sleep 1
+          done
+
+      - name: Install dependencies and run PHPUnit
+        run: |
+          docker compose exec -T wordpress sh -ec '
+            cd /var/www/html/wp-content/plugins/event-organiser
+            composer install --no-interaction --prefer-dist
+            vendor/bin/phpunit
+          '
+  
+  build:
+    if: github.event_name == 'release'
+    needs: [lint, phpunit]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: ./node_modules/grunt-cli/bin/grunt build
+
+      - name: Archive code coverage results
+        uses: actions/upload-artifact@v4
+        with:
+          name: event-organiser
+          path: dist
