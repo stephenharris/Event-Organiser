@@ -32,10 +32,6 @@
 	"extra": {
         "wordpress-install-dir": "vendor/wordpress"
     },
-    "scripts"    : {
-        "post-install-cmd": "\"vendor/bin/phpcs\" --config-set installed_paths ../../wp-coding-standards/wpcs",
-        "post-update-cmd" : "\"vendor/bin/phpcs\" --config-set installed_paths ../../wp-coding-standards/wpcs"
-    },
     "config": {
         "allow-plugins": {
             "ocramius/package-versions": true,
