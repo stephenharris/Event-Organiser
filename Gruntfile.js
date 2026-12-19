@@ -101,15 +101,6 @@ module.exports = function(grunt) {
             }
         },
 
-        shell: {
-            makeDocs: {
-                options: {
-                    stdout: true
-                },
-                command: 'apigen --config apigen/apigen.conf'
-            },
-        },
-
         compress: {
             //Compress build/event-organiser
             main: {
@@ -198,23 +189,6 @@ module.exports = function(grunt) {
             }
         },
 
-        watch: {
-            readme: {
-                files: ['readme.txt'],
-                tasks: ['wp_readme_to_markdown'],
-                options: {
-                    spawn: false,
-                },
-            },
-            scripts: {
-                files: ['js/*.js'],
-                tasks: ['newer:jshint', 'newer:uglify'],
-                options: {
-                    spawn: false,
-                },
-            },
-        },
-
         wp_deploy: {
             deploy: {
                 options: {
@@ -284,13 +258,6 @@ module.exports = function(grunt) {
                     key: process.env.POPRESS_ACCESS_KEY,
                     secret: process.env.POPRESS_ACCESS_SECRET
                 }
-            }
-        },
-
-        checkrepo: {
-            deploy: {
-                tagged: true, // Check that the last commit (HEAD) is tagged
-                clean: true // Check that working directory is clean
             }
         },
 
@@ -389,7 +356,24 @@ module.exports = function(grunt) {
         return;
     });
 
-    grunt.registerTask('docs', ['shell:makeDocs']);
+    grunt.registerMultiTask('po2mo', 'Compile .po files into binary .mo files with msgfmt.', function() {
+        var execFileSync = require('child_process').execFileSync;
+        var options = this.options({
+            deleteSrc: false
+        });
+
+        this.files.forEach(function(file) {
+            var source = file.src[0];
+            var destination = file.dest.replace(/\.po$/, '.mo');
+
+            grunt.file.write(destination, '');
+            execFileSync('msgfmt', ['-o', destination, source], { stdio: 'inherit' });
+
+            if (options.deleteSrc) {
+                grunt.file.delete(source);
+            }
+        });
+    });
 
     grunt.registerTask('test', ['jshint']);
 
