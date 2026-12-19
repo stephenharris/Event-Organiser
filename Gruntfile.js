@@ -126,11 +126,13 @@ module.exports = function(grunt) {
                     processContentExclude: ['**/*.{png,gif,jpg,ico,mo}'],
                     processContent: function(content, srcpath) {
                         if (srcpath == 'readme.txt' || srcpath == 'event-organiser.php') {
-                            if (grunt.config.get('gitinfo').local.tag.current.name !== 'undefined') {
-                                content = content.replace('{{version}}', grunt.config.get('gitinfo').local.tag.current.name);
-                            } else {
-                                content = content.replace('{{version}}', grunt.config.get('gitinfo').local.tag.current.nameLong);
+                            var currentTag = grunt.config.get('gitinfo').local.tag.current;
+                            var version = currentTag.name;
+                            if (!version || version === 'undefined') {
+                                version = currentTag.nameLong;
                             }
+
+                            content = content.replace('{{version}}', version);
                         }
                         return content;
                     },
